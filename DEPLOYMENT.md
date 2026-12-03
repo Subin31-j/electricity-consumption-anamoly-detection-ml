@@ -6,7 +6,7 @@ All three services are used on their free plans:
 |---|---|---|---|---|
 | Frontend (static React build) | Firebase Hosting | Spark (no billing account) | global CDN | project and site `electronzo`, `https://electronzo.web.app` |
 | Backend (FastAPI) | Render Web Service, native Python runtime | Free | Singapore | project `electronzo`, service `electronzo-api` |
-| Database | Neon PostgreSQL | Free | AWS Asia Pacific (Singapore), `aws-ap-southeast-1` | project `rough-frog-78987144`, branch `production` |
+| Database | Neon PostgreSQL | Free | AWS Asia Pacific (Singapore), `aws-ap-southeast-1` | project `electronzo-sg` (`jolly-breeze-20191232`), branch `main`, database `neondb`, PostgreSQL 17 |
 
 Order:
 
@@ -22,12 +22,16 @@ paste them into chat or logs. `.gitignore` excludes `.env` and `.env.*` (except 
 
 ## 1. Database (Neon)
 
-1. Use the Neon project `rough-frog-78987144` and its `production` branch. Confirm in the
-   project settings that the region is **AWS Asia Pacific (Singapore)** and the plan is
-   **Free**.
-2. On the project dashboard, open **Connect**, select the `production` branch, turn
-   **Connection pooling off** (use the direct host, without `-pooler`), and copy the
-   connection string. It looks like:
+1. Use the Neon project `electronzo-sg` (ID `jolly-breeze-20191232`, organization
+   `org-dark-bird-31277123`, Free plan) and its default branch `main`. The project is in
+   **AWS Asia Pacific (Singapore)**, `aws-ap-southeast-1`, runs PostgreSQL 17, and has the
+   database `neondb` owned by `neondb_owner`.
+2. On the project dashboard, open **Connect**, select the `main` branch and the `neondb`
+   database, turn **Connection pooling off** (use the direct host, without `-pooler`), and
+   copy the connection string. Alternatively run, in your own terminal (it prints the
+   password, so not in a shared or recorded session):
+   `npx neonctl@latest connection-string main --project-id jolly-breeze-20191232 --database-name neondb`
+   It looks like:
    `postgresql://<user>:<password>@ep-<id>.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
    (it may also end with `&channel_binding=require`; keep it).
 3. Keep the string in a password manager. The backend accepts it as-is: `postgres://` and
@@ -89,7 +93,7 @@ Then clear the variables from the session:
 foreach ($line in $neonVars) { Remove-Item "Env:$((($line -split '=', 2)[0]).Trim())" -ErrorAction SilentlyContinue }
 ```
 
-Recommended: in Neon, take a manual snapshot of the `production` branch now (the Free plan
+Recommended: in Neon, take a manual snapshot of the `main` branch now (the Free plan
 allows one).
 
 The seed is idempotent: running it again creates only missing demo consumers, refreshes stale
