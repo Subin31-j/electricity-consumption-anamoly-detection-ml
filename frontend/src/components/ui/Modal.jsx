@@ -1,11 +1,19 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
+
+const SIZE_CLASS = { md: '', lg: 'modal-lg', xl: 'modal-xl' };
 
 /**
  * Accessible modal dialog: role=dialog, labelled title, Escape to close,
  * focus moved into the dialog and restored on close, basic focus trap.
+ *
+ * `portal` renders the dialog into document.body so it escapes any ancestor
+ * stacking context (e.g. animated `.page` wrappers) and always sits above the
+ * app sidebar/topbar. Left opt-in because admin modals rely on `.admin-shell`
+ * ancestor styling.
  */
-export function Modal({ open, title, onClose, children, footer, size = 'md', className = '' }) {
+export function Modal({ open, title, onClose, children, footer, size = 'md', className = '', portal = false }) {
   const titleId = useId();
   const ref = useRef(null);
   const lastFocus = useRef(null);
@@ -48,7 +56,7 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', cla
 
   if (!open) return null;
 
-  return (
+  const dialog = (
     <div
       className="modal-overlay"
       onMouseDown={(e) => {
@@ -57,7 +65,7 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', cla
     >
       <div
         ref={ref}
-        className={`modal ${size === 'lg' ? 'modal-lg' : ''} ${className}`}
+        className={`modal ${SIZE_CLASS[size] || ''} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -76,6 +84,8 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', cla
       </div>
     </div>
   );
+
+  return portal ? createPortal(dialog, document.body) : dialog;
 }
 
 export default Modal;

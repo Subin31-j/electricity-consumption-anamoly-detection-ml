@@ -74,7 +74,8 @@ Defined in `.env` (see `.env.example`). Secrets stay on the backend and are neve
 | Variable | Purpose | Default (dev) |
 |---|---|---|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | PostgreSQL credentials | `ecad` / `ecad_password` / `ecad` |
-| `DATABASE_URL` | SQLAlchemy connection string | `postgresql+psycopg2://ecad:ecad_password@postgres:5432/ecad` |
+| `ENVIRONMENT` | `development` or `production`. Production (also implied by Render's `RENDER` variable) refuses the development `JWT_SECRET` and admin credentials | `development` |
+| `DATABASE_URL` | SQLAlchemy connection string (`postgres://` and `postgresql://` are accepted and normalised) | `postgresql+psycopg2://ecad:ecad_password@postgres:5432/ecad` |
 | `JWT_SECRET` | JWT signing secret (change in production) | `change_me_in_production` |
 | `JWT_ALGORITHM` | JWT algorithm | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime | `1440` |
