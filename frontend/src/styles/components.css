@@ -916,6 +916,32 @@
 
 .modal.modal-lg { max-width: 880px; }
 
+/* Extra-large document modal: header/footer stay put, body scrolls. */
+.modal.modal-xl {
+  max-width: 1180px;
+  height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal.modal-xl .modal-header {
+  padding: var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.modal.modal-xl .modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-6);
+  background: var(--bg);
+}
+
+.modal.modal-xl .modal-footer { background: var(--surface); }
+
 .modal-header {
   display: flex;
   align-items: flex-start;
@@ -1042,6 +1068,10 @@
   .no-print,
   .modal-footer { display: none !important; }
   .modal-overlay { position: static; background: none; backdrop-filter: none; padding: 0; }
-  .modal { box-shadow: none; max-height: none; max-width: none; }
+  .modal,
+  .modal.modal-xl { box-shadow: none; max-height: none; max-width: none; height: auto; overflow: visible; display: block; }
+  .modal.modal-xl .modal-body { overflow: visible; background: #fff; padding: 0; }
+  /* A portalled dialog sits beside the app shell; print only the dialog. */
+  body:has(> .modal-overlay) > :not(.modal-overlay) { display: none !important; }
   body { background: #fff; }
 }

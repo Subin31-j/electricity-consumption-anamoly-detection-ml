@@ -49,10 +49,14 @@ def detect_columns(df: pd.DataFrame) -> Dict[str, str | None]:
     }
 
 
-def normalize_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict, List[str]]:
+def normalize_dataframe(
+    df: pd.DataFrame, track_source_rows: bool = False
+) -> Tuple[pd.DataFrame, Dict, List[str]]:
     """Convert an arbitrary source dataframe to the internal schema.
 
     Returns (clean_df, detected_columns, warnings).
+    With track_source_rows=True, clean_df gets a `source_row` column holding
+    the positional row of `df` each kept reading came from.
     Raises PreprocessingError for unrecoverable problems.
     """
     warnings: List[str] = []
@@ -77,6 +81,8 @@ def normalize_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict, List[str]
             "consumption_kwh": consumption,
         }
     )
+    if track_source_rows:
+        out["source_row"] = np.arange(len(df))
 
     before = len(out)
 

@@ -13,6 +13,7 @@ import './styles/home.css';
 import './styles/about.css';
 import './styles/docs.css';
 import './styles/pages.css';
+import './styles/report.css';
 import './auth/auth.css';
 
 // Apply the persisted in-app reduced-motion preference before first paint.

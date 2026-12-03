@@ -598,19 +598,11 @@
 .report-generated { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: var(--fs-xs); color: var(--success); }
 .report-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
 
-.report-h { margin: var(--sp-5) 0 var(--sp-3); font-size: var(--fs-body); }
-.report-insights { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.report-insights li { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-sm); }
-.report-insights svg { color: var(--blue-600); flex-shrink: 0; margin-top: 3px; }
-
 @media (max-width: 480px) {
   .report-doc { display: none; }
   .report-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media print {
-  body:has(.modal-overlay) .app-content .page > :not(.modal-overlay) { display: none !important; }
-}
 
 /* ---------- Profile ---------- */
 .profile-hero {

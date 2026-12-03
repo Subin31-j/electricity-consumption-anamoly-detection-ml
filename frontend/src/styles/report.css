@@ -1,0 +1,424 @@
+/* ==========================================================================
+   Consumer report (Electricity Consumption Analysis Report)
+   Screen: white "sheet" inside the report modal.
+   Print:  A4 portrait, only the report is printed (see @media print below).
+   ========================================================================== */
+
+.rpt-doc {
+  --rpt-navy: #0d1830;
+  --rpt-ink: #1f2937;
+  --rpt-muted: #5b6577;
+  --rpt-line: #dfe5ee;
+  --rpt-soft: #f5f7fb;
+  --rpt-blue: var(--blue-600);
+  --rpt-accent: #d9480f;          /* unusual readings */
+  --rpt-accent-soft: #fff1e8;
+
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 44px 32px;
+  background: #fff;
+  color: var(--rpt-ink);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 12px 32px -18px rgba(15, 23, 42, 0.3);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.rpt-muted { color: var(--rpt-muted); }
+.rpt-nowrap { white-space: nowrap; }
+.rpt-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.print-only { display: none; }
+
+/* ---------- Header ---------- */
+.rpt-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand meta" "title meta";
+  gap: 6px 24px;
+  padding-bottom: 18px;
+  border-bottom: 3px solid var(--rpt-navy);
+}
+
+.rpt-brand { grid-area: brand; display: flex; align-items: center; gap: 10px; }
+.rpt-logo {
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  color: #fff; background: linear-gradient(145deg, var(--blue-500), var(--navy-700));
+}
+.rpt-brand-name { display: block; font-weight: 800; letter-spacing: 0.08em; color: var(--rpt-navy); line-height: 1.1; }
+.rpt-brand-sub { display: block; font-size: 0.7rem; color: var(--rpt-muted); }
+
+.rpt-title-block { grid-area: title; }
+.rpt-title-block h1 { margin: 8px 0 2px; font-size: 1.6rem; line-height: 1.2; color: var(--rpt-navy); letter-spacing: -0.01em; }
+.rpt-title-block p { margin: 0; color: var(--rpt-muted); font-weight: 500; }
+
+.rpt-header-meta { grid-area: meta; margin: 0; align-self: end; display: grid; gap: 4px; min-width: 200px; }
+.rpt-header-meta div { display: flex; justify-content: space-between; gap: 16px; font-size: 0.78rem; }
+.rpt-header-meta dt { color: var(--rpt-muted); }
+.rpt-header-meta dd { margin: 0; font-weight: 650; color: var(--rpt-navy); font-variant-numeric: tabular-nums; }
+
+/* ---------- Sections ---------- */
+.rpt-section { margin-top: 26px; }
+.rpt-h2 {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 12px; padding-bottom: 6px;
+  font-size: 1.08rem; color: var(--rpt-navy);
+  border-bottom: 1px solid var(--rpt-line);
+  break-after: avoid;
+}
+.rpt-h2-num {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.75rem; font-weight: 750;
+  color: #fff; background: var(--rpt-navy);
+}
+.rpt-h3 { margin: 0 0 8px; font-size: 0.86rem; color: var(--rpt-navy); break-after: avoid; }
+.rpt-intro { margin: -4px 0 12px; color: var(--rpt-muted); font-size: 0.84rem; }
+.rpt-explain { margin: 10px 0 0; color: var(--rpt-muted); font-size: 0.8rem; }
+
+/* ---------- Consumer information ---------- */
+.rpt-consumer .rpt-h2 { border-bottom: 0; padding-bottom: 0; }
+/* Two columns of label/value rows: compact, and no empty cells whatever fields exist. */
+.rpt-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  padding: 4px 16px;
+  border: 1px solid var(--rpt-line);
+  border-left: 4px solid var(--rpt-navy);
+  border-radius: 10px;
+  background: #fff;
+}
+.rpt-field {
+  display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 10px; align-items: baseline;
+  padding: 7px 0; border-bottom: 1px solid var(--rpt-line); min-width: 0;
+}
+.rpt-field dt { font-size: 0.74rem; font-weight: 600; color: var(--rpt-muted); }
+.rpt-field dd { margin: 0; font-weight: 650; color: var(--rpt-navy); overflow-wrap: anywhere; }
+.rpt-field dd small { display: block; font-size: 0.68rem; font-weight: 500; color: var(--rpt-muted); }
+.rpt-field dd.is-missing { font-weight: 500; font-style: italic; color: var(--rpt-muted); }
+
+.rpt-notes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.rpt-notes li { display: flex; gap: 6px; align-items: flex-start; font-size: 0.8rem; color: var(--rpt-muted); }
+.rpt-notes svg { flex-shrink: 0; margin-top: 3px; color: var(--rpt-blue); }
+
+/* ---------- Summary cards ---------- */
+.rpt-cards { margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rpt-card {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--rpt-line);
+  border-top: 3px solid var(--rpt-blue);
+  border-radius: 10px;
+  background: #fff;
+  min-width: 0;
+}
+.rpt-card.is-accent { border-top-color: var(--rpt-accent); }
+.rpt-card-label { display: flex; gap: 6px; align-items: flex-start; font-size: 0.72rem; font-weight: 700; color: var(--rpt-muted); line-height: 1.3; }
+.rpt-card-label svg { flex-shrink: 0; margin-top: 1px; color: var(--rpt-blue); }
+.rpt-card.is-accent .rpt-card-label svg,
+.rpt-card.is-accent strong { color: var(--rpt-accent); }
+.rpt-card strong { margin-top: 6px; font-size: 1.55rem; line-height: 1.15; color: var(--rpt-navy); font-variant-numeric: tabular-nums; }
+.rpt-card strong em { font-style: normal; font-size: 0.85rem; font-weight: 600; color: var(--rpt-muted); }
+.rpt-card small { font-size: 0.74rem; color: var(--rpt-muted); line-height: 1.35; }
+
+.rpt-usage-strip {
+  margin: 12px 0 0; padding: 10px 14px;
+  display: flex; flex-wrap: wrap; gap: 8px 28px;
+  border-radius: 10px; background: var(--rpt-soft); border: 1px solid var(--rpt-line);
+}
+.rpt-usage-strip dt { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rpt-muted); }
+.rpt-usage-strip dd { margin: 0; font-weight: 650; color: var(--rpt-navy); font-variant-numeric: tabular-nums; }
+.rpt-usage-strip dd small { margin-left: 4px; font-weight: 500; color: var(--rpt-muted); }
+
+/* ---------- Assessment ---------- */
+.rpt-assess {
+  --tone: var(--rpt-blue);
+  --tone-soft: #eef4ff;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--rpt-line);
+  border-left: 6px solid var(--tone);
+  background: linear-gradient(90deg, var(--tone-soft), #fff 70%);
+}
+.rpt-assess.tone-normal { --tone: #0f8a5f; --tone-soft: #ecf8f2; }
+.rpt-assess.tone-some { --tone: #b45309; --tone-soft: #fff7e8; }
+.rpt-assess.tone-frequent { --tone: var(--rpt-accent); --tone-soft: var(--rpt-accent-soft); }
+
+.rpt-assess-head { display: flex; align-items: center; gap: 12px; }
+.rpt-assess-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tone); flex-shrink: 0; }
+.rpt-assess-kicker { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rpt-muted); }
+.rpt-assess-title { display: block; font-size: 1.3rem; line-height: 1.2; color: var(--tone); }
+
+.rpt-scale { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.rpt-scale li {
+  padding: 5px 8px; text-align: center; font-size: 0.72rem; font-weight: 600;
+  color: var(--rpt-muted); background: #fff; border: 1px solid var(--rpt-line); border-radius: 6px;
+}
+.rpt-scale li.is-current { color: #fff; background: var(--tone); border-color: var(--tone); font-weight: 750; }
+.rpt-scale li.is-current::before { content: "● "; }
+
+.rpt-assess-text { margin: 14px 0 0; font-size: 0.95rem; color: var(--rpt-ink); }
+.rpt-assess-basis { margin: 10px 0 0; font-size: 0.78rem; color: var(--rpt-muted); }
+.rpt-assess-basis strong { color: var(--rpt-ink); }
+
+/* ---------- Findings & steps ---------- */
+.rpt-findings { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rpt-findings li { position: relative; padding-left: 18px; }
+.rpt-findings li::before { content: ""; position: absolute; left: 3px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--rpt-blue); }
+
+.rpt-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; }
+.rpt-steps li { counter-increment: step; position: relative; padding: 8px 12px 8px 44px; border: 1px solid var(--rpt-line); border-radius: 8px; background: #fff; break-inside: avoid; }
+.rpt-steps li::before {
+  content: counter(step); position: absolute; left: 12px; top: 8px;
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.72rem; font-weight: 750; color: var(--rpt-blue); background: #eaf1ff;
+}
+
+/* ---------- Chart ---------- */
+.rpt-chart { margin: 0; }
+.rpt-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rpt-grid { stroke: #e8edf4; stroke-width: 1; }
+.rpt-axis { font-size: 10px; fill: #5b6577; font-family: var(--font-sans); }
+.rpt-axis-title { font-size: 10px; font-weight: 700; fill: #334155; font-family: var(--font-sans); }
+.rpt-axis-line { stroke: #94a3b8; stroke-width: 1; }
+.rpt-line { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linejoin: round; }
+.rpt-area { fill: #e2e8f0; opacity: 0.55; }
+.rpt-bar { fill: var(--rpt-accent); }
+.rpt-dot { fill: var(--rpt-accent); stroke: #fff; stroke-width: 1.5; }
+.rpt-hover { fill: transparent; }
+.rpt-hover:hover { fill: rgba(37, 99, 235, 0.08); }
+
+.rpt-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; font-size: 0.78rem; color: var(--rpt-muted); }
+.rpt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rpt-legend i { display: inline-block; flex-shrink: 0; }
+.lg-line { width: 18px; height: 0; border-top: 2px solid #475569; }
+.lg-bar { width: 8px; height: 12px; background: var(--rpt-accent); }
+.lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rpt-accent); }
+
+/* ---------- When unusual readings occurred ---------- */
+.rpt-when { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.rpt-bars-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.rpt-bars-table th { text-align: left; font-weight: 650; color: var(--rpt-navy); padding: 4px 8px 4px 0; white-space: nowrap; width: 1%; }
+.rpt-bars-table th small { display: block; font-weight: 500; font-size: 0.68rem; color: var(--rpt-muted); }
+.rpt-bars-table td { padding: 4px 0; }
+.rpt-bars-table td.rpt-num small { color: var(--rpt-muted); }
+.rpt-bar-cell { width: 45%; padding-right: 10px !important; }
+.rpt-hbar { display: block; height: 10px; min-width: 2px; border-radius: 3px; background: var(--rpt-accent); }
+
+.rpt-months { display: flex; gap: 3px; align-items: stretch; height: 120px; }
+.rpt-month { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.rpt-month-val { font-size: 0.66rem; font-weight: 650; color: var(--rpt-navy); font-variant-numeric: tabular-nums; }
+.rpt-month-track { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #94a3b8; }
+.rpt-vbar { display: block; width: 70%; min-height: 1px; border-radius: 3px 3px 0 0; background: var(--rpt-accent); opacity: 0.85; }
+.rpt-month-lbl { font-size: 0.66rem; color: var(--rpt-muted); }
+
+/* ---------- Method comparison ---------- */
+.rpt-compare { display: grid; gap: 8px; }
+.rpt-compare-row {
+  display: grid; grid-template-columns: 70px minmax(0, 1fr) 120px; gap: 14px; align-items: center;
+  padding: 10px 14px; border: 1px solid var(--rpt-line); border-radius: 8px;
+}
+.rpt-compare-count { font-size: 1.25rem; font-weight: 750; color: var(--rpt-navy); font-variant-numeric: tabular-nums; text-align: right; }
+.rpt-compare-body p { margin: 0 0 5px; font-size: 0.85rem; }
+.rpt-compare-track { display: block; height: 8px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
+.rpt-compare-track span { display: block; height: 100%; border-radius: 4px; background: var(--rpt-accent); }
+.rpt-compare-row.lvl-2 .rpt-compare-track span { background: #f08c4a; }
+.rpt-compare-row.lvl-1 .rpt-compare-track span { background: #f6c6a2; }
+.rpt-compare-pct { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.rpt-compare-pct small { display: block; font-size: 0.68rem; font-weight: 500; color: var(--rpt-muted); }
+
+/* ---------- Unusual readings ---------- */
+.rpt-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rpt-chips li { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; border: 1px solid var(--rpt-line); background: #fff; }
+.rpt-chips li strong { font-variant-numeric: tabular-nums; }
+.rpt-chips .tone-up2, .rpt-chips .tone-up { border-color: #f6c6a2; background: var(--rpt-accent-soft); }
+.rpt-chips .tone-down2, .rpt-chips .tone-down { border-color: #bfd3f6; background: #eef4ff; }
+
+.rpt-table-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 0.8rem; }
+.rpt-table-tools select { margin-left: 4px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--rpt-line); font: inherit; background: #fff; }
+
+.rpt-table-wrap { overflow-x: auto; border: 1px solid var(--rpt-line); border-radius: 8px; }
+.rpt-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.rpt-table th {
+  text-align: left; padding: 8px 10px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
+  text-transform: uppercase; color: #fff; background: var(--rpt-navy); white-space: nowrap;
+}
+.rpt-table th small { text-transform: none; font-weight: 500; opacity: 0.8; }
+.rpt-table th.rpt-num { text-align: right; }
+.rpt-table td { padding: 7px 10px; border-top: 1px solid var(--rpt-line); vertical-align: top; }
+.rpt-table tbody tr:nth-child(even) td { background: #fafbfd; }
+.rpt-table tr { break-inside: avoid; }
+.rpt-table td small { display: block; font-size: 0.7rem; color: var(--rpt-muted); }
+.rpt-diff.tone-up2, .rpt-diff.tone-up { color: var(--rpt-accent); font-weight: 650; }
+.rpt-diff.tone-down2, .rpt-diff.tone-down { color: #1d4ed8; font-weight: 650; }
+
+.rpt-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; font-size: 0.8rem; color: var(--rpt-muted); }
+
+/* ---------- Methods ---------- */
+.rpt-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rpt-method { padding: 12px 14px; border: 1px solid var(--rpt-line); border-radius: 8px; background: var(--rpt-soft); }
+.rpt-method strong { color: var(--rpt-navy); }
+.rpt-method p { margin: 4px 0 6px; font-size: 0.82rem; }
+.rpt-method small { display: block; font-size: 0.72rem; color: var(--rpt-muted); }
+.rpt-tech { display: block; margin-top: 2px; font-size: 0.68rem; color: #8a94a6; }
+
+/* ---------- Disclaimer ---------- */
+.rpt-disclaimer { margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: var(--rpt-soft); border: 1px solid var(--rpt-line); }
+.rpt-disclaimer p { margin: 0; }
+.rpt-disclaimer p:first-child { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; color: var(--rpt-ink); }
+.rpt-disclaimer p:first-child svg { flex-shrink: 0; margin-top: 3px; color: var(--rpt-blue); }
+.rpt-source { margin-top: 6px !important; font-size: 0.78rem; color: var(--rpt-muted); }
+.rpt-generated { margin-top: 10px !important; padding-top: 8px; border-top: 1px solid var(--rpt-line); font-size: 0.72rem; color: var(--rpt-muted); }
+
+.report-modal-hint { margin-right: auto; align-self: center; font-size: 0.74rem; color: var(--text-muted); }
+
+/* ---------- Responsive (screen) ---------- */
+@media (max-width: 900px) {
+  .rpt-doc { padding: 28px 22px; }
+  .rpt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rpt-when { grid-template-columns: 1fr; }
+  .rpt-methods { grid-template-columns: 1fr; }
+  .report-modal-hint { display: none; }
+}
+
+@media (max-width: 600px) {
+  .rpt-header { grid-template-columns: 1fr; grid-template-areas: "brand" "title" "meta"; }
+  .rpt-header-meta { min-width: 0; }
+  .rpt-fields { grid-template-columns: 1fr; }
+  .rpt-cards { grid-template-columns: 1fr; }
+  .rpt-compare-row { grid-template-columns: 52px minmax(0, 1fr); }
+  .rpt-compare-pct { grid-column: 2; text-align: left; }
+  .rpt-scale { grid-template-columns: 1fr; }
+  .modal.modal-xl.report-modal { height: 100%; max-height: 100%; }
+  .modal.modal-xl.report-modal .modal-body { padding: 10px; }
+}
+
+/* ==========================================================================
+   PDF download (offscreen export copy, see exportReportPdf.js).
+   Mirrors the print layout: fixed desktop grid, print-only table shown.
+   ========================================================================== */
+.rpt-export-host .rpt-doc.rpt-export {
+  max-width: none; margin: 0; padding: 0;
+  box-shadow: none; border-radius: 0;
+  font-size: 13px; line-height: 1.45;
+}
+.rpt-export .no-print { display: none !important; }
+.rpt-export .print-only { display: block !important; }
+.rpt-export .rpt-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand meta" "title meta"; }
+.rpt-export .rpt-header-meta { min-width: 200px; }
+.rpt-export .rpt-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rpt-export .rpt-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rpt-export .rpt-when { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.rpt-export .rpt-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rpt-export .rpt-scale { grid-template-columns: repeat(3, 1fr); }
+.rpt-export .rpt-compare-row { grid-template-columns: 60px minmax(0, 1fr) 110px; }
+.rpt-export .rpt-compare-pct { grid-column: auto; text-align: right; }
+.rpt-export .rpt-table-wrap { overflow: visible; }
+.rpt-export .rpt-table td:first-child { white-space: nowrap; }
+.rpt-export .rpt-table td small { display: inline; margin-left: 4px; }
+.rpt-export .rpt-table td:nth-child(3) small::before { content: "("; }
+.rpt-export .rpt-table td:nth-child(3) small::after { content: ")"; }
+.rpt-export .rpt-table td:nth-child(4) small::before { content: "/ "; }
+.rpt-export .rpt-chart svg { max-height: 270px; }
+.rpt-export .rpt-section { margin-top: 18px; }
+.rpt-export * { animation: none !important; transition: none !important; }
+
+/* ==========================================================================
+   Print / PDF (A4 portrait)
+   ========================================================================== */
+/* Named page so these margins/headers only apply when printing the report. */
+.rpt-doc { page: ecad-report; }
+
+@page ecad-report {
+  size: A4 portrait;
+  margin: 14mm 13mm 16mm;
+  @top-left { content: "ECAD · Electricity Consumption Analysis Report"; font-size: 8pt; color: #5b6577; }
+  @bottom-left { content: "Unusual readings are not proof of theft, faults or wastage."; font-size: 7.5pt; color: #5b6577; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #5b6577; }
+}
+
+@media print {
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+
+  .modal.modal-xl.report-modal .modal-header,
+  .modal.modal-xl.report-modal .modal-footer { display: none !important; }
+  .modal.modal-xl.report-modal .modal-body { padding: 0 !important; background: #fff !important; }
+  .modal-overlay { display: block !important; animation: none !important; }
+  .modal.modal-xl.report-modal { animation: none !important; border-radius: 0; }
+
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+
+  .rpt-doc {
+    max-width: none; margin: 0; padding: 0;
+    box-shadow: none; border-radius: 0;
+    font-size: 9.6pt; line-height: 1.45;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .modal-overlay, .modal, .modal-body { background: #fff !important; }
+  .rpt-title-block h1 { font-size: 16pt; margin-top: 4pt; }
+  .rpt-header { padding-bottom: 8pt; }
+  .rpt-section { margin-top: 12pt; }
+  .rpt-h2 { font-size: 11pt; margin-bottom: 6pt; padding-bottom: 3pt; }
+  .rpt-intro { margin-bottom: 6pt; font-size: 8.4pt; }
+  .rpt-explain { font-size: 8pt; margin-top: 6pt; }
+  .rpt-field dt { font-size: 8pt; }
+  .rpt-cards { margin-top: 10pt; gap: 6pt; }
+  .rpt-card { padding: 6pt 8pt; }
+  .rpt-card-label { font-size: 7.6pt; }
+  .rpt-card strong { font-size: 14pt; margin-top: 3pt; }
+  .rpt-card small { font-size: 7.4pt; }
+  .rpt-usage-strip { margin-top: 6pt; padding: 5pt 10pt; gap: 4pt 18pt; }
+  .rpt-usage-strip dt { font-size: 6.8pt; }
+  .rpt-assess { padding: 8pt 12pt; }
+  .rpt-assess-icon { width: 30px; height: 30px; }
+  .rpt-assess-title { font-size: 12.5pt; }
+  .rpt-scale { margin-top: 7pt; }
+  .rpt-scale li { padding: 2pt 6pt; font-size: 7.4pt; }
+  .rpt-assess-text { font-size: 9.4pt; margin-top: 7pt; }
+  .rpt-assess-basis { font-size: 7.8pt; margin-top: 5pt; }
+  .rpt-findings { gap: 3pt; }
+  .rpt-when { margin-top: 10pt; }
+  .rpt-compare { gap: 5pt; }
+  .rpt-compare-row { padding: 5pt 10pt; }
+  .rpt-method { padding: 7pt 10pt; }
+  .rpt-method p { font-size: 8.4pt; }
+  .rpt-table { font-size: 8.4pt; }
+  .rpt-table th { font-size: 7.4pt; padding: 5pt 6pt; }
+  .rpt-table td { padding: 4pt 6pt; }
+  .rpt-table-wrap { overflow: visible; border-radius: 0; }
+  .rpt-table td small { display: inline; margin-left: 4pt; font-size: 7.4pt; }
+  .rpt-table td:nth-child(3) small::before { content: "("; }
+  .rpt-table td:nth-child(3) small::after { content: ")"; }
+  .rpt-table td:nth-child(4) small::before { content: "/ "; }
+  .rpt-table thead { display: table-header-group; }
+  .rpt-months { height: 90pt; }
+  .rpt-steps { gap: 4pt; }
+  .rpt-steps li { padding-top: 3pt; padding-bottom: 3pt; }
+  .rpt-steps li::before { top: 3pt; width: 18px; height: 18px; }
+  .rpt-disclaimer { margin-top: 12pt; padding: 8pt 12pt; }
+  .rpt-disclaimer p:first-child { font-size: 8.6pt; }
+  .rpt-source { font-size: 8pt; }
+  .rpt-generated { font-size: 7.4pt; }
+
+  /* Keep short blocks together; let long tables flow across pages. */
+  .rpt-keep, .rpt-chart, .rpt-card, .rpt-compare-row, .rpt-method, .rpt-field,
+  .rpt-findings li, .rpt-steps li { break-inside: avoid; page-break-inside: avoid; }
+  .rpt-h2, .rpt-h3, .rpt-intro { break-after: avoid; page-break-after: avoid; }
+  .rpt-details { break-before: auto; }
+
+  /* Print layout keeps the multi-column desktop grid regardless of window size. */
+  .rpt-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand meta" "title meta"; }
+  .rpt-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rpt-field { padding: 4pt 0; }
+  .rpt-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rpt-table td:first-child { white-space: nowrap; }
+  .rpt-chart svg { max-height: 190pt; }
+  .rpt-when { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .rpt-methods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rpt-scale { grid-template-columns: repeat(3, 1fr); }
+  .rpt-compare-row { grid-template-columns: 60px minmax(0, 1fr) 110px; }
+  .rpt-compare-pct { grid-column: auto; text-align: right; }
+  .rpt-hover:hover { fill: transparent; }
+}
